@@ -39,7 +39,7 @@ anchor-watch:
   # untagged the moment a newer release moves :latest, and GitLab.com garbage-collects
   # untagged manifests ~24h later -- which is exactly how this job broke before. The
   # tag keeps the manifest alive; the digest is the integrity check.
-  image: registry.gitlab.com/boomshadow-public/anchor-watch-image:4.1.1@sha256:98fc632ffbe650b2bdace60ca195631061c6b192c1209878120163f17567e5a0
+  image: registry.gitlab.com/boomshadow-public/anchor-watch-image:4.1.2@sha256:7e145371fd85cada1b3d741a9f66ab7e5d3e61e6d954ec67693e5109bc959b53
   script:
     - node .claude/agents/scripts/ci-drift-detector.mjs
   allow_failure: false
