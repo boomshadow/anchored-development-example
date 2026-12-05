@@ -6,14 +6,16 @@
  * Determines the diff, passes it to Claude via the Agent SDK with the
  * drift-detector agent instructions as system prompt, and exits with
  * the appropriate code:
- *   0 — no drift detected (no findings)
- *   1 — drift detected (one or more findings)
- *   2 — infrastructure error
+ *   0 — no drift detected (no findings) and no tool call denied
+ *   1 — drift detected (one or more findings) and no tool call denied
+ *   2 — infrastructure error, including any denied tool call: a run that
+ *       could not read what it needed is incomplete, so it never passes,
+ *       whatever it found
  *
  * The agent runs read-only: only Read, Glob, Grep and Bash exist, only
- * git diff/log/show are pre-approved, and anything else is denied without
- * asking (see ADR-001). Diffs larger than MAX_INLINE_DIFF are not inlined;
- * the agent gets the refs and a file summary and reads hunks itself.
+ * read-only git commands are pre-approved, and anything else is denied
+ * without asking (see ADR-001). Diffs larger than MAX_INLINE_DIFF are not
+ * inlined; the agent gets the refs and a file summary and reads hunks itself.
  */
 
 import { execSync } from "node:child_process";
@@ -119,7 +121,10 @@ function buildPrompt(range, diff) {
   return [
     ...preamble,
     `The diff of ${base}..${head} is too large to include (${diff.length} characters).`,
-    `Read the hunks you need with \`git diff ${base} ${head} -- <path>\`.`,
+    "Read whole files with the Read tool.",
+    `To see one file's hunks, run \`git diff ${base} ${head} -- <path>\` as a plain command: no pipes, no redirection, no \`&&\` chains.`,
+    "Each part of a compound command is checked separately, and anything not pre-approved is denied.",
+    "A denied command is never a reason to skip a file: read it with the Read tool instead.",
     "",
     wrap("diff-stat", git(`diff --stat ${base} ${head}`)),
     "",
@@ -155,6 +160,28 @@ function formatFindings(result) {
   }
 }
 
+// The tool input that says what a denied call tried to reach.
+function describeDenial(d) {
+  const input = d.tool_input ?? {};
+  if (input.command !== undefined) return String(input.command);
+  if (input.file_path !== undefined) return String(input.file_path);
+  if (input.pattern !== undefined) {
+    return input.path === undefined ? String(input.pattern) : `${input.pattern} in ${input.path}`;
+  }
+  if (input.path !== undefined) return String(input.path);
+  return JSON.stringify(input);
+}
+
+// The result's permission_denials is the SDK's authoritative record of every
+// tool call that was refused.
+function formatDenials(denials) {
+  if (denials.length === 0) return;
+  heading(`Denied tool calls (${denials.length})`);
+  for (const d of denials) {
+    console.log(`DENIED: ${d.tool_name}: ${describeDenial(d)}`);
+  }
+}
+
 // --- Main ---
 
 async function main() {
@@ -187,7 +214,15 @@ async function main() {
       // rest. Bare Read/Glob/Grep stay out of allowedTools: a bare name
       // approves any path on disk, and reads inside cwd need no approval.
       tools: ["Read", "Glob", "Grep", "Bash"],
-      allowedTools: ["Bash(git diff *)", "Bash(git log *)", "Bash(git show *)"],
+      allowedTools: [
+        "Bash(git diff *)",
+        "Bash(git log *)",
+        "Bash(git show *)",
+        "Bash(git merge-base *)",
+        "Bash(git ls-files *)",
+        "Bash(git blame *)",
+        // Never git grep: its -O flag runs any command through the shell.
+      ],
       permissionMode: "dontAsk",
       settingSources: ["project"],
       cwd: process.cwd(),
@@ -207,6 +242,11 @@ async function main() {
     console.error("Error: No result received from drift detector.");
     process.exit(2);
   }
+
+  // Printed before the output is parsed, so a run that fails to parse still
+  // shows what it was refused.
+  const denials = resultMessage.permission_denials ?? [];
+  formatDenials(denials);
 
   // Try structured_output first, fall back to parsing result text
   if (!structured && resultMessage.result) {
@@ -230,6 +270,15 @@ async function main() {
   }
 
   formatFindings(structured);
+
+  if (denials.length > 0) {
+    console.error(
+      `Error: ${denials.length} tool call(s) were denied, so the drift detector ` +
+        "could not read everything it needed. The run is incomplete.",
+    );
+    process.exit(2);
+  }
+
   process.exit(structured.findings.length > 0 ? 1 : 0);
 }
 
