@@ -48,7 +48,7 @@ You MUST fail explicitly if the baseline or changes cannot be determined.
 Do not assume, fabricate, or infer a diff.
 
 This repo uses GitHub Flow: main is the only long-lived branch, feature
-branches merge back via merge request. This is a repo-specific implementation
+branches merge back via pull request. This is a repo-specific implementation
 choice; the Anchored Development framework is unopinionated about branching
 strategy.
 
