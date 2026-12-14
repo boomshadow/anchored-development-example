@@ -103,10 +103,32 @@ function determineRange(cliArgs) {
     return { base: mrBase, head: commitSha };
   }
 
-  // 3. Cannot determine — fail explicitly
+  // 3. Branch pipeline on a non-default branch — diff from where the branch
+  //    left the default branch. This is how a pull mirror of a repository
+  //    hosted elsewhere runs CI: it has no merge requests, only branches.
+  const branch = process.env.CI_COMMIT_BRANCH;
+  const defaultBranch = process.env.CI_DEFAULT_BRANCH;
+  if (branch && defaultBranch && branch !== defaultBranch && commitSha) {
+    // The name reaches a shell command, so accept only plain ref characters.
+    if (!/^[A-Za-z0-9._\/-]+$/.test(defaultBranch)) {
+      console.error(`Error: Unexpected default branch name: ${defaultBranch}`);
+      process.exit(2);
+    }
+    // A branch pipeline fetches only its own branch, shallowly: the default
+    // branch and the commit where the two diverged are both missing.
+    try { git("fetch --unshallow"); } catch {}
+    git(`fetch origin +refs/heads/${defaultBranch}:refs/remotes/origin/${defaultBranch}`);
+    // The tip of the default branch is not the base: commits merged there
+    // after the branch was cut would show up reversed in the diff.
+    const base = git(`merge-base origin/${defaultBranch} ${commitSha}`);
+    return { base, head: commitSha };
+  }
+
+  // 4. Cannot determine — fail explicitly
   console.error(
-    "Error: Cannot determine diff. Provide --base and --head, " +
-      "or run in a GitLab merge request pipeline.",
+    "Error: Cannot determine diff. Provide --base and --head, or run in a " +
+      "GitLab merge request pipeline or a branch pipeline on a branch other " +
+      "than the default branch.",
   );
   process.exit(2);
 }
