@@ -21,7 +21,9 @@ The framework requires that drift detection run on every change — it does not
 prescribe *how*. This repo showcases one way to satisfy that: a GitLab CI job
 named `anchor-watch` (see [`.gitlab-ci.yml`](.gitlab-ci.yml)) that runs a
 pre-built image built for the purpose:
-[anchor-watch-image](https://gitlab.com/boomshadow-public/anchor-watch-image).
+[anchor-watch](https://github.com/boomshadow/anchor-watch), published on Docker Hub
+as `docker.io/boomshadow/anchor-watch`
+([releases](https://github.com/boomshadow/anchor-watch/releases)).
 Use it as-is, or adapt the approach to your own tooling — Codex, a script,
 whatever satisfies the spec.
 

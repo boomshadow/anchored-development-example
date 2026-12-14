@@ -36,10 +36,10 @@ validate:adr-index:
 anchor-watch:
   stage: drift-detection
   # Tag AND digest, deliberately. A digest-only pin points at a manifest that goes
-  # untagged the moment a newer release moves :latest, and GitLab.com garbage-collects
-  # untagged manifests ~24h later -- which is exactly how this job broke before. The
+  # untagged the moment a newer release moves :latest, and a registry may garbage-collect
+  # untagged manifests -- which is exactly how this job broke before. The
   # tag keeps the manifest alive; the digest is the integrity check.
-  image: registry.gitlab.com/boomshadow-public/anchor-watch-image:4.1.2@sha256:7e145371fd85cada1b3d741a9f66ab7e5d3e61e6d954ec67693e5109bc959b53
+  image: docker.io/boomshadow/anchor-watch:4.3.0@sha256:e1902cc27e6f20a23664907687a6828cd7ce6a0d29e0c7b273c90b899b5f1d6d
   script:
     - node .claude/agents/scripts/ci-drift-detector.mjs
   allow_failure: false
