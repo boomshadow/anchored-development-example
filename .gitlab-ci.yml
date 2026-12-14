@@ -43,5 +43,10 @@ anchor-watch:
   script:
     - node .claude/agents/scripts/ci-drift-detector.mjs
   allow_failure: false
+  # Every change on its way to the default branch: a merge request, or a branch
+  # when the repository has no merge requests (a pull mirror of a repository
+  # hosted elsewhere). The script diffs from where the branch left the default
+  # branch.
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
