@@ -31,8 +31,9 @@ claude plugin install anchored-development@anchor-watch --scope project
 
 The skills regenerate the indexes with the anchor-watch image, so they need
 Docker. They carry the framework's writing conventions and read
-[`AGENTS.md`](AGENTS.md) for this project's own. From anchor-watch 5.1.0, its
-Renovate preset also moves the marketplace's pinned release.
+[`AGENTS.md`](AGENTS.md) for this project's own. Keep the marketplace's pinned
+release in step with the components' version in `.gitlab-ci.yml`: a release of
+anchor-watch moves both.
 
 ## Drift detection in CI
 
