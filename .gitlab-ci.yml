@@ -13,40 +13,25 @@ stages:
   - validate
   - drift-detection
 
-validate:spec-index:
-  stage: validate
-  image: python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
-  before_script:
-    - apk add --no-cache git
-    - pip install -q 'pyyaml==6.0.3'
-  script:
-    - python3 .claude/skills/spec/scripts/generate_index.py
-    - git diff --exit-code docs/specs/INDEX.md
-
-validate:adr-index:
-  stage: validate
-  image: python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
-  before_script:
-    - apk add --no-cache git
-    - pip install -q 'pyyaml==6.0.3'
-  script:
-    - python3 .claude/skills/adr/scripts/generate_index.py
-    - git diff --exit-code docs/decisions/INDEX.md
+# Drift detection and index checks come from anchor-watch's CI/CD components
+# (https://github.com/boomshadow/anchor-watch), pinned to one release. The
+# components run the anchor-watch image at that same version, and Renovate,
+# through anchor-watch's preset in renovate.json, proposes the next one.
+#
+# drift-check needs a Claude credential: CLAUDE_CODE_OAUTH_TOKEN (from
+# `claude setup-token`) as a masked, unprotected CI/CD variable.
+include:
+  - component: gitlab.com/boomshadow-dev/anchor-watch/index-check@5.0.0
+    inputs:
+      stage: validate
+  - component: gitlab.com/boomshadow-dev/anchor-watch/drift-check@5.0.0
+    inputs:
+      stage: drift-detection
+      # This repository is a pull mirror of a GitHub repository, so it has no
+      # merge requests and checks each branch in its branch pipeline instead.
+      # A project with merge requests removes this line: by default the drift
+      # check runs in merge request pipelines.
+      branch_pipelines: true
 
 anchor-watch:
-  stage: drift-detection
-  # Tag AND digest, deliberately. A digest-only pin points at a manifest that goes
-  # untagged the moment a newer release moves :latest, and a registry may garbage-collect
-  # untagged manifests -- which is exactly how this job broke before. The
-  # tag keeps the manifest alive; the digest is the integrity check.
-  image: docker.io/boomshadow/anchor-watch:4.3.0@sha256:e1902cc27e6f20a23664907687a6828cd7ce6a0d29e0c7b273c90b899b5f1d6d
-  script:
-    - node .claude/agents/scripts/ci-drift-detector.mjs
   allow_failure: false
-  # Every change on its way to the default branch: a merge request, or a branch
-  # when the repository has no merge requests (a pull mirror of a repository
-  # hosted elsewhere). The script diffs from where the branch left the default
-  # branch.
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
