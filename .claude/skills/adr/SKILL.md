@@ -47,17 +47,25 @@ After any ADR creation, edit, rename, or deletion.
 
 ### How to Run
 
+Regenerate both indexes with `anchor-watch-local`, the local plug of [anchor-watch](https://github.com/boomshadow/anchor-watch) (`bin/anchor-watch-local`), which runs the anchor-watch image with Docker:
+
 ```bash
-docker run --rm -v "$(pwd):/workspace" -w /workspace python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd sh -c "pip install -q pyyaml && python3 .claude/skills/adr/scripts/generate_index.py"
+anchor-watch-local index
+```
+
+To check without writing, as CI's `index-check` job does:
+
+```bash
+anchor-watch-local index --check
 ```
 
 ### What It Does
 
-1. **Validates** all `ADR-*.md` files in `docs/decisions/` — checks filename format, unique numbers, YAML frontmatter presence and parseability, required fields (`title`, `description`, `status`, `tags`), status values, that tags are a list of lowercase strings, and required body sections (`Context`, `Decision`, `Consequences`). Each problem is reported against its file, and checking continues across the remaining files.
-2. **Generates** `docs/decisions/INDEX.md` — but only if validation passes with zero errors.
+1. **Validates** every spec in `docs/specs/` and every ADR in `docs/decisions/`. It checks filename format, unique numbers, frontmatter presence and shape, required fields (`title`, `description`, `status`, `tags`), status values, and that tags are a list of lowercase strings. ADRs must also have the required body sections (`Context`, `Decision`, `Consequences`). Every problem is reported against its file and line.
+2. **Generates** `docs/specs/INDEX.md` and `docs/decisions/INDEX.md`, but only if validation passes with zero errors.
 
 ### On Failure
 
-If the script exits non-zero, fix the reported errors before proceeding.
+If the command exits non-zero, fix the reported errors before proceeding.
 
-**Draft status errors are never pre-existing conditions to ignore.** If the validator reports `status is 'draft' (signals incomplete work)`, the current session must resolve it. Verify the ADR reflects current codebase reality, set `status: accepted`, and re-run the validator.
+**Draft status errors are never pre-existing conditions to ignore.** If the validator reports that a status is draft, which signals incomplete work, the current session must resolve it. Verify the ADR reflects current codebase reality, set `status: accepted`, and re-run the validator.

@@ -20,5 +20,3 @@ Thumbs.db
 # Node.js
 node_modules/
 
-# Drift detector: a too-large diff, written for the agent to Read
-.drift-detector-diff-*/

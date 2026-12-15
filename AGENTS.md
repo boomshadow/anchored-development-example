@@ -10,7 +10,7 @@ This project follows [Anchored Development](docs/specs/SPEC-000-anchored-develop
 
 - **Specs**: `docs/specs/` — behavioral expectations by domain
 - **ADRs**: `docs/decisions/` — architectural reasoning and rejected alternatives
-- **Skills**: `.claude/skills/` — spec and adr
-- **Agents**: `.claude/agents/` — drift-detector
-- **Drift detection**: `.claude/agents/drift-detector.md` — runs in CI on every branch other than `main`, which every pull request has; invoke locally to verify artifact consistency before pushing
-- **CI**: GitHub is the source of truth. `.github/workflows/gitlab-mirror.yml` triggers the GitLab pull mirror (gitlab.com/boomshadow-dev/anchored-development-example), which runs `.gitlab-ci.yml` on every branch and reports the result back to GitHub as the `ci/gitlab/gitlab.com` check that `main` requires
+- **Skills**: `.claude/skills/` — spec and adr; regenerate the indexes with `anchor-watch-local index`
+- **Drift detection**: anchor-watch's `drift-check` component, in CI on every branch other than `main`, which every pull request has. Run the same check locally before pushing with `anchor-watch-local drift` (commit first)
+- **Branching**: GitHub Flow. `main` is the only long-lived branch, and feature branches merge back through pull requests
+- **CI**: GitHub is the source of truth. `.github/workflows/gitlab-mirror.yml` triggers the GitLab pull mirror (gitlab.com/boomshadow-dev/anchored-development-example), which runs `.gitlab-ci.yml` (including anchor-watch's `index-check` and `drift-check` components) on every branch and reports the result back to GitHub as the `ci/gitlab/gitlab.com` check that `main` requires
