@@ -1,6 +1,6 @@
 ---
 title: "The Example Is a Separate Template Repository That Consumes anchor-watch"
-description: "This repository is its own repository so that GitHub's \"Use this template\" gives a new project only what it needs: SPEC-000, the spec and ADR skills, the index and drift checks wired into CI, and nothing else. It consumes the drift and index tooling from anchor-watch at a pinned version through its GitLab CI/CD components and holds no tooling of its own; decisions about that tooling, such as the drift detector's read-only tool set, live in anchor-watch. The framework repository, anchored-development, holds the standard. Rejected: folding the example into the framework repository, and keeping the tooling in the example."
+description: "This repository is its own repository so that GitHub's \"Use this template\" gives a new project only what it needs: SPEC-000, the spec and ADR skills, and the index and drift checks wired into CI, plus this repository's own hosting wiring, which a project made from it drops. It consumes the drift and index tooling from anchor-watch at a pinned version through its GitLab CI/CD components and holds no tooling of its own; decisions about that tooling, such as the drift detector's read-only tool set, live in anchor-watch. The framework repository, anchored-development, holds the standard. Rejected: folding the example into the framework repository, and keeping the tooling in the example."
 status: accepted
 tags: [repository-structure, template, adoption, anchor-watch, ci, drift-detection, components]
 ---
@@ -21,7 +21,7 @@ A template is copied whole. Whatever it contains, every project made from it sta
 
 This repository stays separate, and it is a consumer of anchor-watch, not an authority over it.
 
-- **It contains only what a new project needs:** SPEC-000, the spec and ADR skills, the two indexes, an entry file, and a CI configuration that includes anchor-watch's `index-check` and `drift-check` components at one released version.
+- **It contains what a new project needs:** SPEC-000, the spec and ADR skills, the two indexes, an entry file, and a CI configuration that includes anchor-watch's `index-check` and `drift-check` components at one released version. The rest is this repository's own hosting wiring: the workflow that triggers its GitLab pull mirror, which runs only in this repository, and the `branch_pipelines` setting that a mirror needs. A project made from the template drops both.
 - **It holds no tooling.** The drift detector's instructions, its runner and the index generator ship in the anchor-watch image. Decisions about them, such as the detector's read-only tool set and where its instructions come from, are anchor-watch's ADRs, not this repository's.
 - **It adopts the framework exactly as any project would**, so the example stays a faithful picture of adoption. A project made from it pins the same components at a version, and its Renovate configuration extends anchor-watch's preset, which proposes each released version.
 
@@ -37,7 +37,7 @@ Tooling kept here is copied into every project made from the template. Each copy
 
 - A project made from this template has a working drift check and index check once it sets a Claude credential, with no tooling to maintain.
 - Improvements to the tooling reach this repository, and every project made from it, as a version bump of the components.
-- This repository's CI configuration notes the one setting a typical project changes: it is itself a pull mirror of a GitHub repository, so it enables the drift check's branch pipelines, which a project with merge requests leaves off.
+- This repository's CI configuration notes the one setting a typical project changes: it is itself a pull mirror of a GitHub repository, so it enables the drift check's branch pipelines, which a project with merge requests leaves off. Its mirror-trigger workflow does nothing outside this repository, and a project made from the template deletes it.
 
 ## Related Artifacts
 
