@@ -23,7 +23,7 @@ This repository stays separate, and it is a consumer of anchor-watch, not an aut
 
 - **It contains only what a new project needs:** SPEC-000, the spec and ADR skills, the two indexes, an entry file, and a CI configuration that includes anchor-watch's `index-check` and `drift-check` components at one released version.
 - **It holds no tooling.** The drift detector's instructions, its runner and the index generator ship in the anchor-watch image. Decisions about them, such as the detector's read-only tool set and where its instructions come from, are anchor-watch's ADRs, not this repository's.
-- **It adopts the framework exactly as any project would**, so the example stays a faithful picture of adoption. A project made from it pins the same components at a version, and Renovate moves that version forward.
+- **It adopts the framework exactly as any project would**, so the example stays a faithful picture of adoption. A project made from it pins the same components at a version, and its Renovate configuration extends anchor-watch's preset, which proposes each released version.
 
 ### Rejected: folding the example into the framework repository
 

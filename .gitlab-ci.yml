@@ -15,8 +15,8 @@ stages:
 
 # Drift detection and index checks come from anchor-watch's CI/CD components
 # (https://github.com/boomshadow/anchor-watch), pinned to one release. The
-# components run the anchor-watch image at that same version, and Renovate
-# proposes the next one.
+# components run the anchor-watch image at that same version, and Renovate,
+# through anchor-watch's preset in renovate.json, proposes the next one.
 #
 # drift-check needs a Claude credential: CLAUDE_CODE_OAUTH_TOKEN (from
 # `claude setup-token`) as a masked, unprotected CI/CD variable.

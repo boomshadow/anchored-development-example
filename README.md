@@ -27,8 +27,9 @@ components [`.gitlab-ci.yml`](.gitlab-ci.yml) includes at one released version:
   drift between the code and its specs, ADRs, tests and navigation aids.
 
 Both run the anchor-watch image at the components' version, so the project
-carries a version number rather than copies of the tooling, and Renovate
-(with anchor-watch's preset) proposes the next one. Use it as-is, or adapt the approach to your own tooling —
+carries a version number rather than copies of the tooling. `renovate.json`
+extends anchor-watch's Renovate preset, so Renovate proposes each released
+version of the components. Use it as-is, or adapt the approach to your own tooling —
 Codex, a script, whatever satisfies the spec.
 
 `drift-check` is Claude-based, so the only setup is one CI/CD variable,
