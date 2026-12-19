@@ -21,10 +21,10 @@ stages:
 # drift-check needs a Claude credential: CLAUDE_CODE_OAUTH_TOKEN (from
 # `claude setup-token`) as a masked, unprotected CI/CD variable.
 include:
-  - component: gitlab.com/boomshadow-dev/anchor-watch/index-check@5.1.0
+  - component: gitlab.com/boomshadow-dev/anchor-watch/index-check@5.3.1
     inputs:
       stage: validate
-  - component: gitlab.com/boomshadow-dev/anchor-watch/drift-check@5.1.0
+  - component: gitlab.com/boomshadow-dev/anchor-watch/drift-check@5.3.1
     inputs:
       stage: drift-detection
       # This repository is a pull mirror of a GitHub repository, so it has no
