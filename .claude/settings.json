@@ -1,7 +1,7 @@
 {
   "extraKnownMarketplaces": {
     "anchor-watch": {
-      "source": { "source": "github", "repo": "boomshadow/anchor-watch", "ref": "5.3.1" }
+      "source": { "source": "github", "repo": "boomshadow/anchor-watch", "ref": "5.3.2" }
     }
   },
   "enabledPlugins": { "anchored-development@anchor-watch": true }
